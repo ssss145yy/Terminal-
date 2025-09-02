@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lightweight Shell App</title>
+    <!-- Load Tailwind CSS from CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', monospace;
+            background-color: #000;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-green-400 p-4">
+    <div class="flex flex-col h-full max-w-4xl mx-auto rounded-lg overflow-hidden bg-gray-950 p-6">
+        <div class="flex-grow overflow-auto mb-4" id="output">
+            <pre class="whitespace-pre-wrap"><span class="text-cyan-400">Welcome to the Lightweight Shell! Type 'help' to get started.</span></pre>
+        </div>
+        <div class="flex items-center">
+            <span id="prompt" class="text-green-400">$</span>
+            <input type="text" id="input" autocomplete="off" autofocus class="flex-grow bg-transparent border-none outline-none text-white ml-2 p-1">
+        </div>
+    </div>
+
+    <script>
+        // The core shell logic is inside this self-executing function
+        (function() {
+            const outputEl = document.getElementById('output');
+            const inputEl = document.getElementById('input');
+
+            // Hardcoded commands for a basic demonstration
+            const commands = {
+                'help': "Available commands:\n- help: Show this message\n- echo [message]: Display a message\n- clear: Clear the terminal output\n- date: Show the current date",
+                'echo': (args) => args.join(' '),
+                'clear': () => {
+                    outputEl.innerHTML = '';
+                    return '';
+                },
+                'date': () => {
+                    return new Date().toLocaleString();
+                }
+            };
+
+            function appendOutput(text, isCommand = false) {
+                const line = document.createElement('pre');
+                line.classList.add('whitespace-pre-wrap');
+                if (isCommand) {
+                    const prompt = document.createElement('span');
+                    prompt.classList.add('text-green-400');
+                    prompt.textContent = '$ ';
+                    line.appendChild(prompt);
+                }
+                const textNode = document.createElement('span');
+                textNode.textContent = text;
+                line.appendChild(textNode);
+                outputEl.appendChild(line);
+                outputEl.scrollTop = outputEl.scrollHeight;
+            }
+
+            function executeCommand(commandString) {
+                const parts = commandString.trim().split(/\s+/);
+                const command = parts[0];
+                const args = parts.slice(1);
+                
+                if (command === '') return;
+
+                appendOutput(commandString, true);
+
+                if (commands[command]) {
+                    const result = commands[command](args);
+                    if (result) {
+                        appendOutput(result);
+                    }
+                } else {
+                    appendOutput(`Command not found: ${command}. Type 'help' for a list of commands.`);
+                }
+            }
+
+            inputEl.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    const command = inputEl.value;
+                    inputEl.value = '';
+                    executeCommand(command);
+                }
+            });
+
+            // Focus on the input when the page loads
+            inputEl.focus();
+
+            // Set up a global error handler to prevent issues
+            window.onerror = function(message, source, lineno, colno, error) {
+                appendOutput(`An internal error occurred: ${message}`, false);
+                console.error('Shell Error:', error);
+                return true; // Prevent the default browser error
+            };
+        })();
+    </script>
+</body>
+  </html>
